@@ -1,0 +1,20 @@
+# Za sada samo baza i Redis. Backend i frontend se dodaju sutra.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: drs
+      POSTGRES_PASSWORD: drs
+      POSTGRES_DB: drs
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

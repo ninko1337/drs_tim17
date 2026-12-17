@@ -1,0 +1,15 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Tajne
+.env
+
+# Frontend
+node_modules/
+dist/
+
+# Editor
+.vscode/
+.idea/
