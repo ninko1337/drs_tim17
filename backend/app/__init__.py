@@ -2,6 +2,7 @@ from flask import Flask
 
 from .config import Config
 from .extensions import cors, db, jwt, migrate, socketio
+from .utils.jwt_handlers import register_jwt_handlers
 
 
 def create_app():
@@ -11,6 +12,7 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
     jwt.init_app(app)
+    register_jwt_handlers(jwt)
     cors.init_app(app, origins=[app.config["FRONTEND_URL"]])
     socketio.init_app(app, cors_allowed_origins=app.config["FRONTEND_URL"])
 
