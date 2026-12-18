@@ -29,6 +29,19 @@ python run.py
 ```
 Provera: http://localhost:5000/api/health treba da vrati `{"status": "ok"}`.
 
+### Tabele i test podaci (prvi put, i posle svakog pull-a sa novom migracijom)
+```
+flask --app run db upgrade
+python seed.py
+```
+`python seed.py --reset` briše sve podatke i ponovo puni bazu.
+
+| Nalog | Lozinka | Uloga |
+|---|---|---|
+| admin@drs.com | Admin123! | ADMIN |
+| pera@drs.com, mika@drs.com | Lozinka123! | PLANINAR |
+| jovana@drs.com, marko@drs.com | Lozinka123! | AUTOR |
+
 ### 3. Frontend
 ```
 cd frontend
