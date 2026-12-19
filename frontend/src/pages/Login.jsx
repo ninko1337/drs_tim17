@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import axios from "../api/axios";
+import { useAuth } from "../context/useAuth";
 import "../Login.css";
 
 export default function Login() {
@@ -8,6 +9,8 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const { login } = useAuth();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -20,13 +23,8 @@ export default function Login() {
         password,
       });
 
-      // Privremeno cuvamo token i korisnika.
-      // Kasnije cemo ovo prebaciti u AuthContext.
-      localStorage.setItem("token", response.data.access_token);
-      localStorage.setItem(
-        "user",
-        JSON.stringify(response.data.user)
-      );
+      // AuthContext cuva token i podatke korisnika
+      login(response.data.access_token, response.data.user);
 
       setMessage("Uspesno ste se prijavili!");
     } catch (error) {
