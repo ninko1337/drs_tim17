@@ -4,7 +4,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
-from app.models.interaction import Rating
+from app.models.interaction import Favorite, Rating
 from app.models.trail import Trail
 
 
@@ -58,3 +58,39 @@ def get_my_rating(trail_id):
 
     rating = Rating.query.filter_by(user_id=user_id, trail_id=trail_id).first()
     return jsonify({"value": rating.value if rating else None})
+
+
+@bp.post("/<int:trail_id>/favorite")
+@jwt_required()
+def add_favorite(trail_id):
+    user_id = int(get_jwt_identity())
+    if db.session.get(Trail, trail_id) is None:
+        return jsonify({"message": "Staza ne postoji."}), 404
+
+    favorite = Favorite.query.filter_by(user_id=user_id, trail_id=trail_id).first()
+    if favorite is not None:
+        return jsonify({"is_favorite": True}), 200
+
+    db.session.add(Favorite(user_id=user_id, trail_id=trail_id))
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"message": "Dodavanje nije uspelo. Pokušajte ponovo."}), 409
+
+    return jsonify({"is_favorite": True}), 201
+
+
+@bp.delete("/<int:trail_id>/favorite")
+@jwt_required()
+def remove_favorite(trail_id):
+    user_id = int(get_jwt_identity())
+    if db.session.get(Trail, trail_id) is None:
+        return jsonify({"message": "Staza ne postoji."}), 404
+
+    favorite = Favorite.query.filter_by(user_id=user_id, trail_id=trail_id).first()
+    if favorite is not None:
+        db.session.delete(favorite)
+        db.session.commit()
+
+    return jsonify({"is_favorite": False}), 200

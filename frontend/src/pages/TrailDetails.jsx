@@ -1,6 +1,8 @@
 
 import { useParams } from "react-router-dom";
 
+import FavoriteButton from "../components/FavoriteButton";
+import { useAuth } from "../context/useAuth";
 import Rating from "../components/Rating";
 
 const testTrail = {
@@ -43,12 +45,16 @@ const testTrail = {
 export default function TrailDetails() {
   const { id } = useParams();
 
+  const { isAuthenticated, user } = useAuth();
   const trail = testTrail;
 
   return (
     <div className="trail-details">
       <h1>{trail.name}</h1>
       <p>Staza #{id}</p>
+      {isAuthenticated && id === String(trail.id) && (
+        <FavoriteButton key={user.id} trail={trail} />
+      )}
 
       <h2>Osnovne informacije</h2>
       <p>Planinski masiv: {trail.mountain_range}</p>
