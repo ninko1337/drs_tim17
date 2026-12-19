@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "../api/axios";
 import { AuthContext } from "./authContextValue";
 
@@ -18,6 +18,37 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
+
+  // Proveri promenu uloge bez ponovne prijave.
+  useEffect(() => {
+    if (!token || !user) return;
+    const controller = new AbortController();
+
+    async function refreshRole() {
+      try {
+        const { data } = await axios.get("/auth/me", { signal: controller.signal });
+        if (controller.signal.aborted || localStorage.getItem("token") !== token) return;
+        if (data.id === user.id && data.role !== user.role) {
+          const updated = { ...user, role: data.role };
+          localStorage.setItem("user", JSON.stringify(updated));
+          setUser(updated);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted && error.response?.status !== 401) {
+          console.warn("Provera uloge trenutno nije dostupna.");
+        }
+      }
+    }
+
+    refreshRole();
+    window.addEventListener("focus", refreshRole);
+    const timer = window.setInterval(refreshRole, 60000);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", refreshRole);
+      window.clearInterval(timer);
+    };
+  }, [token, user]);
 
   function login(accessToken, userData) {
     localStorage.setItem("token", accessToken);
@@ -66,5 +97,3 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
-
-

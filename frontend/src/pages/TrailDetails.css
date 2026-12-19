@@ -1,0 +1,172 @@
+.trail-details {
+  --pine: #194d41;
+  --line: #dae6df;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.trail-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #15463b;
+  color: white;
+  border-radius: 20px 20px 0 0;
+  padding: clamp(22px, 4vw, 42px);
+}
+
+.trail-hero svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: 56%;
+  z-index: -1;
+  mask-image: linear-gradient(to right, transparent, black 48%);
+}
+
+.trail-hero p {
+  margin: 0;
+  color: #c1e4d4;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+}
+
+.trail-hero h1 {
+  max-width: 58%;
+  font-size: clamp(1.8rem, 4vw, 2.65rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  margin: 12px 0 20px;
+}
+
+.trail-hero span {
+  display: inline-block;
+  background: #ffe4af;
+  color: #5b3700;
+  border-radius: 1rem;
+  padding: 4px 14px;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.trail-hero span::first-letter { text-transform: uppercase; }
+
+.trail-stats, .trail-columns > div > section {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 26px);
+}
+
+.trail-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: 0 0 20px 20px;
+  text-align: center;
+  margin: 0 0 20px;
+}
+
+.trail-stats div + div { border-left: 1px solid var(--line); }
+.trail-details dt, .trail-coords { color: #536660; font-size: .92rem; }
+.trail-details dd { margin: 0; font-weight: 600; }
+.trail-stats dd { color: var(--pine); font-size: 1.4rem; }
+.trail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(310px, 1fr);
+  gap: 20px;
+}
+
+.trail-columns > div > section { margin-bottom: 20px; }
+.trail-columns h2 { margin: 0 0 16px; color: var(--pine); font-size: 1.23rem; }
+.trail-columns ol { list-style: none; padding: 0; counter-reset: step; }
+.trail-columns li {
+  position: relative;
+  padding: 3px 0 22px 44px;
+  counter-increment: step;
+}
+
+.trail-columns li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  line-height: 30px;
+  text-align: center;
+  background: var(--pine);
+  color: white;
+  border-radius: 50%;
+}
+
+.trail-columns li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  left: 14px;
+  border-left: 2px dashed #b2cfc0;
+}
+
+.trail-columns li:last-child { padding-bottom: 4px; }
+.trail-columns p:last-child, .trail-rows { margin: 0; }
+.trail-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.trail-rows dd { text-align: right; }
+.trail-rows .available { color: #197149; }
+.trail-details .trail-rating {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 16px 0 0;
+  margin-bottom: 0;
+}
+.trail-details .favorite-button { width: 100%; justify-content: center; }
+.trail-details .rating-stars button { width: min(44px, 20%); }
+
+@media (max-width: 740px) {
+  .trail-columns { grid-template-columns: 100%; gap: 0; }
+  .trail-hero h1 { max-width: 100%; }
+  .trail-hero { padding-bottom: 125px; }
+  .trail-hero svg { width: 100%; height: 120px; mask-image: none; }
+  .trail-stats { grid-template-columns: 1fr 1fr; row-gap: 16px; }
+  .trail-stats div:nth-child(3) { border: none; }
+}
+
+.trail-hero img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 60%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(to right, transparent, black 50%);
+  z-index: -1;
+}
+
+.trail-hero img + svg { display: none; }
+.trail-hero h1 { text-shadow: 0 1px 5px #15382f; }
+.trail-demo { color: #76501d; font-size: .9rem; }
+.trail-average strong { color: var(--pine); }
+.trail-owner { display: grid; gap: 12px; }
+.trail-owner p { margin: 0; }
+.trail-owner button {
+  padding: 10px;
+  border: 1px solid #a42f40;
+  border-radius: 8px;
+  background: white;
+  color: #942537;
+  cursor: pointer;
+}
+.trail-owner button:disabled { opacity: .6; cursor: default; }
+
+@media (max-width: 740px) {
+  .trail-hero img { top: auto; width: 100%; height: 120px; mask-image: none; }
+}

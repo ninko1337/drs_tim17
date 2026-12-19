@@ -17,7 +17,7 @@ export default function Favorites() {
         {trails?.map((trail) => (
           <li key={trail.id}>
             <div>
-              <h2>{trail.id === 1 ? <Link to="/trails/1">{trail.name}</Link> : trail.name}</h2>
+              <h2><Link to={"/trails/" + trail.id}>{trail.name}</Link></h2>
               {trail.length_km} km · {trail.difficulty.toLowerCase()}
             </div>
             <button className="favorite-button" disabled={busy}

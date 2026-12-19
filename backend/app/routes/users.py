@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify
-from flask_jwt_extended import get_jwt_identity, jwt_required
+from app.utils.decorators import get_current_user, login_required
 
 from app.extensions import db
 from app.models.interaction import Favorite
@@ -9,9 +9,9 @@ bp = Blueprint("users", __name__)
 
 
 @bp.get("/me/favorites")
-@jwt_required()
+@login_required
 def my_favorites():
-    user_id = int(get_jwt_identity())
+    user_id = get_current_user().id
     trails = (
         db.session.query(Trail.id, Trail.name, Trail.length_km, Trail.difficulty)
         .join(Favorite, Favorite.trail_id == Trail.id)

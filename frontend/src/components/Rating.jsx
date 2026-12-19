@@ -4,17 +4,17 @@ import api from "../api/axios";
 import { useAuth } from "../context/useAuth";
 import "./Rating.css";
 
-export default function Rating({ trailId }) {
+export default function Rating({ trailId, onSaved }) {
   const { isAuthenticated, user } = useAuth();
 
   if (!isAuthenticated) {
     return <p><Link to="/login">Prijavi se</Link> da oceniš stazu.</p>;
   }
 
-  return <RatingStars key={`${user.id}-${trailId}`} trailId={trailId} />;
+  return <RatingStars key={`${user.id}-${trailId}`} trailId={trailId} onSaved={onSaved} />;
 }
 
-function RatingStars({ trailId }) {
+function RatingStars({ trailId, onSaved }) {
   const [loading, setLoading] = useState(true);
   const [value, setValue] = useState(null);
   const [hover, setHover] = useState(0);
@@ -52,6 +52,7 @@ function RatingStars({ trailId }) {
     try {
       const response = await api.post(`/trails/${trailId}/rating`, { value: stars });
       setValue(response.data.value);
+      onSaved?.(response.data.average_rating);
     } catch (err) {
       setError(err.response?.data?.message || "Ocena nije sačuvana. Pokušaj ponovo.");
     } finally {
