@@ -84,3 +84,12 @@
   border-radius: 6px;
   cursor: pointer;
 }
+.register-form [role="alert"] {
+  display: block;
+  margin-top: 4px;
+  color: #a32222;
+}
+
+.register-container .register-form [aria-invalid="true"] {
+  border-color: #a32222;
+}

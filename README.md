@@ -65,3 +65,14 @@ Otvori http://localhost:5173
 - Ništa direktno na `main`, sve preko pull requesta.
 - Modele u `app/models/` menjamo samo uz dogovor u grupi.
 - `.env` se nikad ne pushuje, samo `.env.example`.
+
+## Prijava i trajanje sesije
+
+Pristupni JWT važi jedan sat. To omogućava rad tokom jedne sesije bez čestih
+prijava, uz ograničeno vreme važenja izgubljenog tokena. Pri odjavi Redis
+čuva njegov identifikator (jti) na crnoj listi do prvobitnog isteka tokena.
+Posle tri pogrešne prijave u 15 minuta blokada za demonstraciju na KT1
+podrazumevano traje 60 sekundi. Za punih 15 minuta postaviti
+`LOGIN_BLOCK_SECONDS=900` u backend/.env i ponovo pokrenuti backend.
+Promena važi za nove blokade.
+Backend proverava ulogu u bazi da bi odobrena promena važila i pre isteka tokena.

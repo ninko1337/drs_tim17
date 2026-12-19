@@ -1,0 +1,49 @@
+.favorite-list {
+  padding: 0;
+  list-style: none;
+}
+
+.favorite-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  background: white;
+  border: 1px solid #d2dfd9;
+  border-radius: 12px;
+}
+
+.favorite-list h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.favorite-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid #c9d9d2;
+  border-radius: 24px;
+  background: white;
+  color: #254f42;
+  font: inherit;
+  cursor: pointer;
+}
+
+.favorite-button span {
+  color: #b02d48;
+  font-size: 22px;
+}
+
+.favorite-button:hover {
+  background: #fff2f5;
+}
+
+.favorite-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
