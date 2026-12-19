@@ -3,7 +3,7 @@
 Bez ovoga Flask-JWT-Extended vraća {"msg": "..."} na engleskom,
 a mi svuda koristimo {"message": "..."}.
 """
-
+from app.extensions import redis_client
 
 def register_jwt_handlers(jwt):
     @jwt.unauthorized_loader
@@ -22,3 +22,9 @@ def register_jwt_handlers(jwt):
     def revoked_token(jwt_header, jwt_payload):
         # Koristi se kad Mateja doda crnu listu tokena (logout)
         return {"message": "Odjavljeni ste, prijavite se ponovo."}, 401
+
+    @jwt.token_in_blocklist_loader
+    def check_if_token_revoked(jwt_header, jwt_payload):
+        jti = jwt_payload["jti"]
+
+        return redis_client.exists(f"jwt_blacklist:{jti}") > 0
