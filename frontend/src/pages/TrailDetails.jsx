@@ -1,6 +1,8 @@
 
 import { useParams } from "react-router-dom";
 
+import Rating from "../components/Rating";
+
 const testTrail = {
   id: 1,
   name: "Stara planina - uspon na Midzor",
@@ -22,7 +24,6 @@ const testTrail = {
   has_mountain_hut: true,
   kid_friendly: false,
   pets_allowed: true,
-  average_rating: 4.5,
   steps: [
     {
       order_index: 1,
@@ -57,7 +58,7 @@ export default function TrailDetails() {
       <p>Ukupan uspon: {trail.elevation_gain_m} m</p>
       <p>Najvisa tacka: {trail.highest_point_m} m</p>
       <p>Trajanje: {trail.estimated_duration_min} minuta</p>
-      <p>Prosecna ocena: {trail.average_rating} / 5</p>
+      {id === String(trail.id) && <Rating trailId={trail.id} />}
 
       <h2>Preporuke</h2>
       <p>Sezona: {trail.recommended_season}</p>

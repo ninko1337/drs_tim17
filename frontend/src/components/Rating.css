@@ -1,0 +1,41 @@
+.trail-rating {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: white;
+  border: 1px solid #d2dfd9;
+  border-radius: 12px;
+  width: fit-content;
+}
+
+.rating-stars {
+  display: flex;
+  margin: 4px 0;
+}
+
+.rating-stars button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  font-size: 32px;
+  color: #788781;
+  cursor: pointer;
+}
+
+.rating-stars button.filled {
+  color: #b66a00;
+}
+
+.rating-stars button:focus-visible {
+  outline: 2px solid #2f5d50;
+}
+
+.rating-stars button:disabled {
+  cursor: wait;
+}
+
+.trail-rating [role="status"] {
+  min-height: 1.5em;
+  font-size: 0.9rem;
+}

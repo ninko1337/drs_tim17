@@ -46,3 +46,15 @@ def rate_trail(trail_id):
         "trail_id": trail_id,
         "value": value
     }), status
+
+
+@bp.get("/<int:trail_id>/rating")
+@jwt_required()
+def get_my_rating(trail_id):
+    user_id = int(get_jwt_identity())
+
+    if db.session.get(Trail, trail_id) is None:
+        return jsonify({"message": "Staza ne postoji."}), 404
+
+    rating = Rating.query.filter_by(user_id=user_id, trail_id=trail_id).first()
+    return jsonify({"value": rating.value if rating else None})
