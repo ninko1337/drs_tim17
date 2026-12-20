@@ -1,10 +1,12 @@
-from flask import Blueprint, request
+from io import BytesIO
+
+from flask import Blueprint, request, send_file
 from sqlalchemy import func, or_
 from sqlalchemy.orm import defer, joinedload
 
 from app.extensions import db
 from app.models import Rating, Trail, TrailStep, User
-from app.utils.decorators import get_current_user, role_required
+from app.utils.decorators import get_current_user, login_required, role_required
 
 bp = Blueprint("trails", __name__)
 
@@ -248,3 +250,135 @@ def create_trail():
     db.session.commit()
 
     return trail_detail(trail), 201
+
+
+# ---------------------------------------------------------------------------
+# Izmena i brisanje: samo autor koji je objavio stazu
+# ---------------------------------------------------------------------------
+
+def _find_trail(trail_id):
+    """Staza bez slike (BLOB), ili None."""
+    return db.session.get(Trail, trail_id, options=[defer(Trail.image)])
+
+
+def _is_owner(user, trail):
+    return trail.author_id is not None and trail.author_id == user.id
+
+
+@bp.put("/<int:trail_id>")
+@login_required
+def update_trail(trail_id):
+    """PUT /api/trails/5  - šalju se SVA polja, kao kod kreiranja (forma je ista)."""
+    trail = _find_trail(trail_id)
+    if trail is None:
+        return {"message": "Staza nije pronađena."}, 404
+    if not _is_owner(get_current_user(), trail):
+        return {"message": "Samo autor koji je objavio stazu može da je menja."}, 403
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {"message": "Telo zahteva mora biti JSON objekat."}, 400
+
+    clean, errors = validate_trail_data(data)
+    if errors:
+        return {"message": "Neispravni podaci.", "errors": errors}, 400
+
+    apply_trail_data(trail, clean)
+    db.session.commit()
+
+    average, count = _ratings_for(trail.id)
+    return trail_detail(trail, average, count)
+
+
+@bp.delete("/<int:trail_id>")
+@login_required
+def delete_trail(trail_id):
+    """DELETE /api/trails/5
+
+    Briše autor koji je objavio stazu. Admin može da obriše samo stazu čiji je
+    autor obrisan (asistent je potvrdio da je to dozvoljeno).
+    Sa stazom se brišu i njene deonice, ocene, omiljene i komentari (cascade).
+    """
+    trail = _find_trail(trail_id)
+    if trail is None:
+        return {"message": "Staza nije pronađena."}, 404
+
+    user = get_current_user()
+    admin_orphan = user.role == User.ROLE_ADMIN and trail.author_id is None
+    if not (_is_owner(user, trail) or admin_orphan):
+        return {"message": "Samo autor koji je objavio stazu može da je obriše."}, 403
+
+    db.session.delete(trail)
+    db.session.commit()
+    return {"message": "Staza je obrisana."}, 200
+
+
+# ---------------------------------------------------------------------------
+# Slika staze (čuva se u bazi kao BLOB)
+# ---------------------------------------------------------------------------
+
+MAX_IMAGE_BYTES = 5 * 1024 * 1024   # 5 MB
+
+
+def _detect_image_type(data):
+    """Prepoznaje sliku po prvim bajtovima fajla, a ne po imenu ili onome što kaže browser."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+@bp.put("/<int:trail_id>/image")
+@login_required
+def upload_trail_image(trail_id):
+    """PUT /api/trails/5/image  - multipart/form-data, polje "image". Samo vlasnik staze."""
+    trail = _find_trail(trail_id)
+    if trail is None:
+        return {"message": "Staza nije pronađena."}, 404
+    if not _is_owner(get_current_user(), trail):
+        return {"message": "Samo autor koji je objavio stazu može da menja sliku."}, 403
+
+    file = request.files.get("image")
+    if file is None:
+        return {"message": "Pošaljite sliku u polju \"image\"."}, 400
+
+    data = file.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        return {"message": "Slika može imati najviše 5 MB."}, 400
+
+    mimetype = _detect_image_type(data)
+    if mimetype is None:
+        return {"message": "Dozvoljene su samo PNG, JPEG i WEBP slike."}, 400
+
+    trail.image = data
+    trail.image_mimetype = mimetype
+    db.session.commit()
+    return {"message": "Slika je sačuvana.", "has_image": True}, 200
+
+
+@bp.delete("/<int:trail_id>/image")
+@login_required
+def delete_trail_image(trail_id):
+    """DELETE /api/trails/5/image  - uklanja sliku. Samo vlasnik staze."""
+    trail = _find_trail(trail_id)
+    if trail is None:
+        return {"message": "Staza nije pronađena."}, 404
+    if not _is_owner(get_current_user(), trail):
+        return {"message": "Samo autor koji je objavio stazu može da menja sliku."}, 403
+
+    trail.image = None
+    trail.image_mimetype = None
+    db.session.commit()
+    return {"message": "Slika je uklonjena.", "has_image": False}, 200
+
+
+@bp.get("/<int:trail_id>/image")
+def get_trail_image(trail_id):
+    """GET /api/trails/5/image  - javno. Vraća samu sliku, pa može direktno u <img src=...>."""
+    trail = db.session.get(Trail, trail_id)
+    if trail is None or trail.image is None:
+        return {"message": "Staza nema sliku."}, 404
+    return send_file(BytesIO(trail.image), mimetype=trail.image_mimetype)
