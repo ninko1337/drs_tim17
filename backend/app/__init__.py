@@ -8,6 +8,7 @@ from .utils.jwt_handlers import register_jwt_handlers
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    app.json.ensure_ascii = False   # u JSON-u "Marković", a ne "Markovi\u0107"
 
     db.init_app(app)
     migrate.init_app(app, db)
