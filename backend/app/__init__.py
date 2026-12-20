@@ -18,6 +18,7 @@ def create_app():
 
     # Uvoz modela da bi ih Flask-Migrate video kad pravi migracije.
     from . import models  # noqa: F401
+    from . import sockets  # noqa: F401
 
     from .routes.admin import bp as admin_bp
     from .routes.auth import bp as auth_bp

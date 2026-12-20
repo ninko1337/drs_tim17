@@ -1,6 +1,6 @@
 from flask import Blueprint
 
-from app.extensions import db
+from app.extensions import db, socketio
 from app.models import RoleRequest, User
 from app.utils.decorators import get_current_user, login_required, role_required
 
@@ -32,7 +32,23 @@ def create_role_request():
     db.session.add(req)
     db.session.commit()
 
-    # Sledeći korak: ovde šaljemo WebSocket događaj new_role_request adminima.
+    socketio.emit(
+        "new_role_request",
+        {
+            "id": req.id,
+            "status": req.status,
+            "created_at": req.created_at.isoformat(),
+            "decided_at": None,
+            "rejection_reason": None,
+            "user": {
+                "id": user.id,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "email": user.email,
+            },
+        },
+        to="admins",
+    )
 
     return serialize(req), 201
 
