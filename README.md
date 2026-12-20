@@ -76,3 +76,17 @@ podrazumevano traje 60 sekundi. Za punih 15 minuta postaviti
 `LOGIN_BLOCK_SECONDS=900` u backend/.env i ponovo pokrenuti backend.
 Promena važi za nove blokade.
 Backend proverava ulogu u bazi da bi odobrena promena važila i pre isteka tokena.
+
+
+## Brisanje korisnika
+
+Brisanjem korisnika njegove staze ostaju na platformi bez autora
+(`author_id = NULL`). Briše se samo njegov nalog, njegove ocene, komentari,
+omiljene staze i zahtevi za ulogu. Admin ne može da obriše sopstveni nalog.
+Stazu bez autora može da obriše admin.
+
+## Email
+
+Email se šalje iz zasebnog procesa (`multiprocessing`), pa HTTP odgovor ne
+čeka slanje. Podaci za SMTP su u `backend/.env` (`MAIL_HOST`, `MAIL_PORT`,
+`MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`), a primer je u `.env.example`.
