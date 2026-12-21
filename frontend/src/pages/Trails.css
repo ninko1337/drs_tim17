@@ -1,0 +1,167 @@
+.trails-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.trails-header h1 {
+  margin: 0 0 4px;
+  color: #194d41;
+}
+
+.trails-header p {
+  margin: 0;
+  color: #5c6b65;
+}
+
+.trails-new {
+  background: #2d594e;
+  color: white;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.trails-new:hover {
+  background: #21463c;
+}
+
+.trails-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.trails-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #c9d9d2;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.trails-search button {
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2d594e;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.trails-search button.secondary {
+  background: white;
+  color: #2d594e;
+  border: 1px solid #c9d9d2;
+}
+
+.trails-error {
+  color: #a32222;
+}
+
+.trails-empty {
+  color: #5c6b65;
+}
+
+.trail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.trail-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+  border: 1px solid #dae6df;
+  border-radius: 14px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trail-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(25, 77, 65, 0.12);
+}
+
+.trail-card-image {
+  position: relative;
+  height: 150px;
+  background: linear-gradient(160deg, #336c5e, #15463b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cce0d0;
+  font-size: 48px;
+}
+
+.trail-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.difficulty {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 3px 12px;
+  border-radius: 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #ffe4af;
+  color: #5b3700;
+}
+
+.difficulty-laka { background: #d6f0dd; color: #1d5b31; }
+.difficulty-srednja { background: #ffe4af; color: #5b3700; }
+.difficulty-zahtevna { background: #f6d0cb; color: #7a1f14; }
+
+.trail-card-body {
+  padding: 14px 16px 16px;
+}
+
+.trail-card-body h2 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  margin: 4px 0 8px;
+  color: #194d41;
+}
+
+.trail-card-body p {
+  margin: 0 0 4px;
+}
+
+.trail-card-range {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #4f7f70;
+}
+
+.trail-card-facts {
+  color: #33433d;
+}
+
+.trail-card-rating {
+  color: #b8860b;
+  font-weight: 600;
+}
+
+.trail-card-rating small,
+.trail-card-author {
+  color: #6b7a74;
+  font-weight: 400;
+  font-size: 0.85rem;
+}
