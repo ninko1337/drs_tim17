@@ -1,0 +1,11 @@
+# Samo za pokretanje na VIŠE RAČUNARA. Kopiraj u ".env" (pored docker-compose.yml)
+# na računaru gde pokrećeš backend ili frontend i upiši IP adrese.
+# Na jednom računaru ovaj fajl ne treba.
+
+# --- računar sa backendom ---
+DOCKER_DATABASE_URL=postgresql+psycopg2://drs:drs@192.168.0.10:5432/drs
+DOCKER_REDIS_URL=redis://192.168.0.10:6379/0
+DOCKER_FRONTEND_URL=http://192.168.0.30:5173
+
+# --- računar sa frontendom ---
+VITE_API_URL=http://192.168.0.20:5000
