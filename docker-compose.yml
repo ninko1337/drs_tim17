@@ -1,4 +1,9 @@
-# Za sada samo baza i Redis. Backend i frontend se dodaju sutra.
+# Cela aplikacija:            docker compose up -d --build
+# Samo baza i Redis (razvoj): docker compose up -d db redis
+#
+# Promenljive DOCKER_* i VITE_API_URL služe za pokretanje na više računara
+# (vidi README). Bez njih sve radi na jednom računaru.
+
 services:
   db:
     image: postgres:16
@@ -10,11 +15,50 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # backend čeka dok baza stvarno ne prima konekcije
+      test: ["CMD-SHELL", "pg_isready -U drs -d drs"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
   redis:
     image: redis:7
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    # JWT_SECRET_KEY, MAIL_* i ostalo iz backend/.env
+    env_file:
+      - ./backend/.env
+    # Ovo ima prednost nad backend/.env: unutar Docker mreže baza se zove "db", a ne "localhost"
+    environment:
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql+psycopg2://drs:drs@db:5432/drs}
+      REDIS_URL: ${DOCKER_REDIS_URL:-redis://redis:6379/0}
+      FRONTEND_URL: ${DOCKER_FRONTEND_URL:-http://localhost:5173}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5000}
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
 
 volumes:
   pgdata:
