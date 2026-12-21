@@ -7,6 +7,7 @@ from sqlalchemy.orm import defer, joinedload
 from app.extensions import db
 from app.models import Rating, Trail, TrailStep, User
 from app.utils.decorators import get_current_user, login_required, role_required
+from app.utils.images import read_image
 
 bp = Blueprint("trails", __name__)
 
@@ -317,20 +318,6 @@ def delete_trail(trail_id):
 # Slika staze (čuva se u bazi kao BLOB)
 # ---------------------------------------------------------------------------
 
-MAX_IMAGE_BYTES = 5 * 1024 * 1024   # 5 MB
-
-
-def _detect_image_type(data):
-    """Prepoznaje sliku po prvim bajtovima fajla, a ne po imenu ili onome što kaže browser."""
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        return "image/png"
-    if data.startswith(b"\xff\xd8\xff"):
-        return "image/jpeg"
-    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
-        return "image/webp"
-    return None
-
-
 @bp.put("/<int:trail_id>/image")
 @login_required
 def upload_trail_image(trail_id):
@@ -345,13 +332,9 @@ def upload_trail_image(trail_id):
     if file is None:
         return {"message": "Pošaljite sliku u polju \"image\"."}, 400
 
-    data = file.read(MAX_IMAGE_BYTES + 1)
-    if len(data) > MAX_IMAGE_BYTES:
-        return {"message": "Slika može imati najviše 5 MB."}, 400
-
-    mimetype = _detect_image_type(data)
-    if mimetype is None:
-        return {"message": "Dozvoljene su samo PNG, JPEG i WEBP slike."}, 400
+    data, mimetype, error = read_image(file)
+    if error:
+        return {"message": error}, 400
 
     trail.image = data
     trail.image_mimetype = mimetype

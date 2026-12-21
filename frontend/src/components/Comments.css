@@ -1,0 +1,151 @@
+.comments {
+  margin-top: 22px;
+  background: white;
+  border: 1px solid #dae6df;
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 26px);
+}
+
+.comments h2 {
+  margin-top: 0;
+  color: #194d41;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #dae6df;
+}
+
+.comment-form label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.comment-form input:not([type="file"]),
+.comment-form textarea {
+  padding: 10px 11px;
+  border: 1px solid #c9d9d2;
+  border-radius: 7px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.comment-form [aria-invalid="true"] {
+  border-color: #a32222;
+}
+
+.comment-form [role="alert"] {
+  color: #a32222;
+  font-size: 13px;
+}
+
+.comment-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.comment-form button {
+  padding: 10px 18px;
+  background: #2d594e;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.comment-form button:disabled {
+  opacity: 0.6;
+}
+
+.comment-message {
+  color: #2d594e;
+  font-size: 14px;
+}
+
+.comments-empty {
+  color: #6b7a74;
+}
+
+.comment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.comment-list li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eef3f0;
+}
+
+.comment-list li:last-child {
+  border-bottom: none;
+}
+
+.comment-avatar {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #336c5e;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-meta {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7a74;
+}
+
+.comment-meta strong {
+  color: #33433d;
+}
+
+.comment-body h3 {
+  margin: 4px 0;
+  font-size: 1rem;
+}
+
+.comment-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.comment-image {
+  display: block;
+  max-width: min(100%, 420px);
+  max-height: 300px;
+  margin-top: 10px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.comment-delete {
+  margin-top: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #a32222;
+  cursor: pointer;
+  font-size: 13px;
+}

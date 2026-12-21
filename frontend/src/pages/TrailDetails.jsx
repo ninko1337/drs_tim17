@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import FavoriteButton from "../components/FavoriteButton";
 import { useAuth } from "../context/useAuth";
 import Rating from "../components/Rating";
+import Comments from "../components/Comments";
 
 import api from "../api/axios";
 import "./TrailDetails.css";
@@ -212,6 +213,8 @@ function TrailPage({ id }) {
           </section>
         </div>
       </div>
+
+      {!trail.demo && <Comments trailId={trail.id} />}
     </article>
   );
 }
